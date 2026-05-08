@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>配货达人</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --card: #fffaf0;
+      --ink: #17130f;
+      --muted: #83786c;
+      --line: #221a12;
+      --gold: #b9852c;
+      --red: #c83b32;
+      --green: #28794a;
+      --blue: #315f8f;
+      --shadow: 0 10px 30px rgba(35, 24, 12, 0.16);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #fff7e9 0%, var(--bg) 42%, #e8dac6 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      padding: 14px;
+      padding-bottom: 26px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 239, 230, 0.92);
+      backdrop-filter: blur(14px);
+      padding: 8px 0 10px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 2px;
+      font-weight: 900;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .mini-btn {
+      border: 2px solid var(--line);
+      background: var(--ink);
+      color: #fff9ec;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 3px 3px 0 var(--gold);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 6px;
+      box-shadow: 3px 3px 0 rgba(0,0,0,0.12);
+      min-height: 54px;
+    }
+
+    .stat .label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat .value {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--line);
+      background: #fff2cf;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .badge {
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #fffaf0;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .customer {
+      padding: 14px;
+    }
+
+    .customer-main {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(135deg, #16110d, #493217);
+      color: #fff0cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.18);
+    }
+
+    .customer h3 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 950;
+    }
+
+    .customer .desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .hint-box {
+      margin-top: 12px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .hint {
+      border: 2px dashed rgba(34, 26, 18, 0.42);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: rgba(255,255,255,0.44);
+    }
+
+    .bonus-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      background: #17130f;
+      color: #fff8e8;
+      border-bottom: 2px solid var(--line);
+    }
+
+    .bonus-title {
+      width: 100%;
+      font-size: 12px;
+      opacity: 0.76;
+      font-weight: 800;
+    }
+
+    .bonus-chip {
+      border: 1.5px solid #fff0cc;
+      color: #fff0cc;
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .selected-zone {
+      padding: 12px 14px;
+    }
+
+    .slot-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .slot {
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      min-height: 50px;
+      background: #fffdf6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    .slot.filled {
+      color: var(--ink);
+      background: #ffe5b6;
+      box-shadow: inset 0 -4px 0 rgba(185, 133, 44, 0.22);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 14px 14px;
+    }
+
+    .action-btn {
+      min-height: 48px;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      font-weight: 950;
+      font-size: 16px;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.16);
+    }
+
+    .probe-btn {
+      background: #fff2cf;
+      color: var(--ink);
+    }
+
+    .deal-btn {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.38;
+      box-shadow: none;
+    }
+
+    .feedback {
+      padding: 12px 14px;
+      border-top: 2px solid var(--line);
+      background: #fff8e9;
+    }
+
+    .feedback-main {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.45;
+    }
+
+    .feedback-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .products {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .product-card {
+      position: relative;
+      min-height: 106px;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      background: #fffdf6;
+      padding: 10px;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.12);
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+
+    .product-card:active {
+      transform: translateY(2px);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.16);
+    }
+
+    .product-card.selected {
+      background: #17130f;
+      color: #fff7e7;
+    }
+
+    .product-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .product-name {
+      font-size: 14px;
+      font-weight: 950;
+      line-height: 1.25;
+    }
+
+    .product-type {
+      flex-shrink: 0;
+      border: 1.5px solid currentColor;
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .product-price {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .product-card.selected .product-price {
+      color: #ffd27c;
+    }
+
+    .product-tags {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .product-card.selected .product-tags {
+      color: rgba(255,255,255,0.68);
+    }
+
+    .history {
+      padding: 12px 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .history-row {
+      border: 2px solid rgba(34, 26, 18, 0.18);
+      border-radius: 14px;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.5);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .history-row strong {
+      font-size: 13px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #fff8ea;
+      border: 2px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 10px 10px 0 rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 2px solid var(--line);
+      background: #17130f;
+      color: #fff8ea;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .modal-body {
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 0 16px 16px;
+    }
+
+    .modal-btn {
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      background: var(--gold);
+      color: #fff;
+      font-weight: 950;
+      font-size: 16px;
+      min-height: 48px;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.18);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      width: calc(100% - 34px);
+      max-width: 440px;
+      background: #17130f;
+      color: #fff8e8;
+      border: 2px solid #fff1c9;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 850;
+      line-height: 1.45;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+      display: none;
+      z-index: 80;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .danger {
+      color: var(--red);
+    }
+
+    .success {
+      color: var(--green);
+    }
+
+    .blue {
+      color: var(--blue);
+    }
+
+    @media (max-width: 360px) {
+      #app {
+        padding: 10px;
+      }
+
+      .stats {
+        gap: 6px;
+      }
+
+      .stat {
+        padding: 7px 5px;
+      }
+
+      .products {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="topbar">
+      <div class="title-row">
+        <div class="brand">
+          <h1>配货达人</h1>
+          <p>猜出顾客愿意接受的 6 件配货组合</p>
+        </div>
+        <button id="restartBtn" class="mini-btn">重开</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="label">天数</div>
+          <div id="dayValue" class="value">Day 1</div>
+        </div>
+        <div class="stat">
+          <div class="label">营业额</div>
+          <div id="revenueValue" class="value">¥0</div>
+        </div>
+        <div class="stat">
+          <div class="label">成功率</div>
+          <div id="successRateValue" class="value">0%</div>
+        </div>
+        <div class="stat">
+          <div class="label">投诉</div>
+          <div id="complaintValue" class="value">0/5</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>今日加成品</h2>
+        <span id="customerProgress" class="badge">1/5 位顾客</span>
+      </div>
+      <div id="bonusRow" class="bonus-row"></div>
+
+      <div class="customer">
+        <div class="customer-main">
+          <div id="avatar" class="avatar">👜</div>
+          <div>
+            <h3 id="customerName">顾客</h3>
+            <p id="customerDesc" class="desc">正在观察柜台。</p>
+          </div>
+        </div>
+        <div id="hintBox" class="hint-box"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>本轮配货方案</h2>
+        <span id="probeLeft" class="badge">试探 3 次</span>
+      </div>
+
+      <div class="selected-zone">
+        <div class="slot-title">
+          <span>选择 6 件商品</span>
+          <span id="selectedCount">0/6</span>
+        </div>
+        <div id="slots" class="slots"></div>
+      </div>
+
+      <div class="actions">
+        <button id="probeBtn" class="action-btn probe-btn">试探</button>
+        <button id="dealBtn" class="action-btn deal-btn">成交</button>
+      </div>
+
+      <div class="feedback">
+        <div id="feedbackMain" class="feedback-main">先选 6 件商品，再试探顾客反应。</div>
+        <div id="feedbackSub" class="feedback-sub">试探只会告诉你命中了几个合心意商品，不会告诉你是哪几个。</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>配货池</h2>
+        <span id="poolInfo" class="badge">12 件</span>
+      </div>
+      <div id="products" class="products"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>试探记录</h2>
+        <span class="badge">Mastermind</span>
+      </div>
+      <div id="history" class="history"></div>
+    </section>
+  </div>
+
+  <div id="modalMask" class="modal-mask">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">结算</h2>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="modalBtn" class="modal-btn">继续</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
